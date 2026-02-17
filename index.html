@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reign - Plan Your Night at Kings</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0d0c0a;
+    --offwhite: #f5f0e8;
+    --cream: #ede8da;
+    --red: #c41e3a;
+    --red-dark: #9a1528;
+    --gold: #c8a84b;
+    --gold-light: #e8d08a;
+    --warm-gray: #6b6459;
+    --card-bg: #17160f;
+    --card-border: #2a2820;
+    --glass: rgba(255,255,255,0.04);
+    --glass-border: rgba(255,255,255,0.08);
+  }
+
+  body {
+    background: var(--black);
+    color: var(--offwhite);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(196,30,58,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(200,168,75,0.08) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .screen.active { display: flex; flex-direction: column; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 40px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--offwhite);
+  }
+  .logo .star { color: var(--red); }
+  .nav-tag {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+  }
+
+  #screen-landing {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px;
+  }
+  .landing-eyebrow {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .landing-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 10vw, 128px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--offwhite);
+    margin-bottom: 24px;
+  }
+  .landing-title .accent { color: var(--red); }
+  .landing-sub {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: clamp(18px, 2.5vw, 26px);
+    color: var(--cream);
+    opacity: 0.75;
+    max-width: 580px;
+    margin: 0 auto 48px;
+    line-height: 1.5;
+  }
+  .cta-btn {
+    background: var(--red);
+    color: var(--offwhite);
+    border: none;
+    border-radius: 50px;
+    padding: 16px 48px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .cta-btn:hover { background: var(--red-dark); transform: scale(1.03); }
+
+  #screen-quiz {
+    padding: 0;
+    align-items: stretch;
+  }
+  .quiz-layout {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    flex: 1;
+    min-height: calc(100vh - 73px);
+  }
+  .quiz-main {
+    padding: 60px 60px 40px;
+    display: flex;
+    flex-direction: column;
+  }
+  .quiz-sidebar {
+    background: var(--card-bg);
+    border-left: 1px solid var(--card-border);
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+  }
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 52px;
+  }
+  .progress-steps {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+  }
+  .progress-step {
+    height: 3px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--glass-border);
+    transition: background 0.4s ease;
+  }
+  .progress-step.done { background: var(--red); }
+  .progress-step.active { background: var(--gold); }
+  .progress-label { font-size: 12px; color: var(--warm-gray); white-space: nowrap; }
+
+  .question-area { flex: 1; }
+  .q-eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .q-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(26px, 3vw, 40px);
+    line-height: 1.25;
+    color: var(--offwhite);
+    margin-bottom: 40px;
+    max-width: 560px;
+  }
+  .q-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 580px;
+  }
+  .q-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+  .q-option:hover { border-color: rgba(196,30,58,0.5); background: rgba(196,30,58,0.06); }
+  .q-option.selected { border-color: var(--red); background: rgba(196,30,58,0.12); }
+  .q-option-icon { font-size: 24px; flex-shrink: 0; width: 36px; text-align: center; }
+  .q-option-label { font-size: 15px; font-weight: 500; color: var(--offwhite); margin-bottom: 2px; }
+  .q-option-sub { font-size: 12px; color: var(--warm-gray); }
+
+  .q-options.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .group-size-input {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    max-width: 580px;
+  }
+  .group-size-input label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--offwhite);
+    flex: 1;
+  }
+  .group-size-input input {
+    width: 80px;
+    padding: 10px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--offwhite);
+    font-size: 18px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .invite-section {
+    background: rgba(200,168,75,0.08);
+    border: 1px solid rgba(200,168,75,0.2);
+    border-radius: 16px;
+    padding: 24px;
+    max-width: 580px;
+    margin-bottom: 24px;
+  }
+  .invite-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .invite-icon { font-size: 28px; }
+  .invite-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+  .invite-sub {
+    font-size: 12px;
+    color: var(--warm-gray);
+  }
+
+  .incentive-options {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .incentive-btn {
+    flex: 1;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .incentive-btn:hover {
+    border-color: var(--gold);
+    background: rgba(200,168,75,0.15);
+    transform: translateY(-2px);
+  }
+  .incentive-btn.active {
+    border-color: var(--gold);
+    background: rgba(200,168,75,0.2);
+  }
+  .incentive-btn-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 2px;
+  }
+  .incentive-btn-sub {
+    font-size: 11px;
+    color: var(--warm-gray);
+  }
+
+  .quiz-nav {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 40px;
+  }
+  .btn-back {
+    background: none;
+    border: 1px solid var(--glass-border);
+    color: var(--warm-gray);
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: var(--warm-gray); color: var(--offwhite); }
+  .btn-next {
+    background: var(--red);
+    color: var(--offwhite);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-next:hover { background: var(--red-dark); }
+  .btn-next:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .sidebar-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--warm-gray);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .itinerary-preview {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .itin-slot {
+    display: flex;
+    gap: 14px;
+    position: relative;
+    padding-bottom: 24px;
+    opacity: 1;
+    transition: all 0.4s ease;
+  }
+  .itin-slot.perk {
+    background: rgba(200,168,75,0.08);
+    border-left: 2px solid var(--gold);
+    padding-left: 12px;
+    margin-left: -14px;
+    border-radius: 8px;
+    animation: perkPulse 0.5s ease;
+  }
+  @keyframes perkPulse {
+    0% { transform: scale(0.95); opacity: 0; }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .itin-slot:last-child { padding-bottom: 0; }
+  .itin-slot::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 38px;
+    bottom: 0;
+    width: 1px;
+    background: var(--card-border);
+  }
+  .itin-slot:last-child::before { display: none; }
+  .itin-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--card-border);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    transition: all 0.4s;
+  }
+  .itin-slot.perk .itin-dot {
+    background: rgba(200,168,75,0.3);
+    border-color: var(--gold);
+  }
+  .itin-time { font-size: 10px; letter-spacing: 2px; color: var(--warm-gray); text-transform: uppercase; margin-bottom: 2px; }
+  .itin-activity { font-size: 14px; font-weight: 500; color: var(--offwhite); margin-bottom: 2px; }
+  .itin-detail { font-size: 11px; color: var(--warm-gray); }
+  .itin-perk-badge {
+    display: inline-block;
+    background: rgba(200,168,75,0.2);
+    border: 1px solid rgba(200,168,75,0.4);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .sidebar-placeholder {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    color: var(--warm-gray);
+    font-size: 13px;
+    opacity: 0.5;
+    border: 1px dashed var(--card-border);
+    border-radius: 12px;
+    padding: 32px;
+    margin-top: 8px;
+  }
+  .sidebar-placeholder .ph-icon { font-size: 32px; opacity: 0.4; }
+
+  /* RESULTS SCREEN */
+  .results-layout {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .results-hero {
+    padding: 60px 60px 40px;
+    border-bottom: 1px solid var(--card-border);
+    text-align: center;
+  }
+  .results-eyebrow {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 2px;
+    color: var(--offwhite);
+    margin-bottom: 8px;
+  }
+  .results-location {
+    font-size: 18px;
+    color: var(--warm-gray);
+  }
+  .results-body {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    flex: 1;
+  }
+  .results-main {
+    padding: 48px 60px;
+    overflow-y: auto;
+  }
+  .results-sidebar {
+    background: var(--card-bg);
+    border-left: 1px solid var(--card-border);
+    padding: 40px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 24px;
+  }
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 48px;
+  }
+  .tl-item {
+    display: flex;
+    gap: 20px;
+    position: relative;
+    padding-bottom: 32px;
+  }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: 23px;
+    top: 48px;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    opacity: 0.3;
+  }
+  .tl-item:last-child::before { display: none; }
+  .tl-item.perk::before { background: linear-gradient(to bottom, var(--gold), transparent); }
+  .tl-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(196,30,58,0.15);
+    border: 1px solid rgba(196,30,58,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .tl-item.perk .tl-icon {
+    background: rgba(200,168,75,0.2);
+    border-color: var(--gold);
+  }
+  .tl-content { flex: 1; padding-top: 4px; }
+  .tl-time {
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--warm-gray);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .tl-activity {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--offwhite);
+    margin-bottom: 4px;
+  }
+  .tl-detail {
+    font-size: 14px;
+    color: var(--warm-gray);
+    line-height: 1.5;
+  }
+  .tl-perk-tag {
+    display: inline-block;
+    background: rgba(200,168,75,0.2);
+    border: 1px solid rgba(200,168,75,0.4);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 6px;
+  }
+
+  .share-section { margin-top: 24px; }
+  .share-card {
+    background: rgba(200,168,75,0.06);
+    border: 1px solid rgba(200,168,75,0.2);
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .share-header {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .share-icon { font-size: 32px; flex-shrink: 0; }
+  .share-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .share-sub {
+    font-size: 13px;
+    color: var(--warm-gray);
+  }
+  .share-progress {
+    margin-bottom: 24px;
+  }
+  .progress-track {
+    height: 8px;
+    background: var(--card-border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--warm-gray);
+    text-align: center;
+  }
+  .share-link-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .share-link-input {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--offwhite);
+    font-size: 13px;
+    font-family: monospace;
+  }
+  .copy-btn {
+    background: var(--red);
+    color: var(--offwhite);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { background: var(--red-dark); }
+  .copy-btn.copied {
+    background: #27AE60;
+  }
+  .share-buttons {
+    display: flex;
+    gap: 8px;
+  }
+  .share-btn {
+    flex: 1;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 12px;
+    color: var(--offwhite);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .share-btn:hover {
+    background: rgba(196,30,58,0.1);
+    border-color: var(--red);
+  }
+
+  .booking-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .booking-header {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 12px;
+  }
+  .booking-code {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .booking-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .detail-label {
+    font-size: 12px;
+    color: var(--warm-gray);
+  }
+  .detail-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--offwhite);
+  }
+
+  .perk-status {
+    background: rgba(200,168,75,0.08);
+    border: 1px solid rgba(200,168,75,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .perk-status-header {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .perk-status-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--offwhite);
+    margin-bottom: 6px;
+  }
+  .perk-status-note {
+    font-size: 12px;
+    color: var(--warm-gray);
+  }
+
+  .confirm-btn {
+    background: var(--red);
+    color: var(--offwhite);
+    border: none;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .confirm-btn:hover { background: var(--red-dark); transform: translateY(-1px); }
+  .edit-btn {
+    background: none;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 14px;
+    color: var(--warm-gray);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .edit-btn:hover { border-color: var(--warm-gray); color: var(--offwhite); }
+
+  @media (max-width: 900px) {
+    .quiz-layout { grid-template-columns: 1fr; }
+    .quiz-sidebar { display: none; }
+    .nav { padding: 18px 24px; }
+    .quiz-main { padding: 32px 24px; }
+    .results-body { grid-template-columns: 1fr; }
+    .results-sidebar { border-left: none; border-top: 1px solid var(--card-border); }
+    .results-main { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="screen-landing" class="screen active">
+  <nav class="nav">
+    <div class="logo">KINGS<span class="star">★</span></div>
+    <div class="nav-tag">Reign - Beta</div>
+  </nav>
+
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:40px;">
+    <p class="landing-eyebrow">The easiest yes for Friday night</p>
+    <h1 class="landing-title">REIGN<br><span class="accent">AT</span><br>KINGS</h1>
+    <p class="landing-sub">Your night is already planned. 60 seconds to book. Zero decisions after that.</p>
+
+    <button class="cta-btn" onclick="startQuiz()">Plan Your Night →</button>
+  </div>
+</div>
+
+<div id="screen-quiz" class="screen">
+  <nav class="nav">
+    <div class="logo">KINGS<span class="star">★</span></div>
+    <div class="nav-tag">Building Your Reign</div>
+  </nav>
+
+  <div class="quiz-layout">
+    <div class="quiz-main">
+      <div class="progress-bar-wrap">
+        <div class="progress-steps" id="progress-steps"></div>
+        <div class="progress-label" id="progress-label">Step 1 of 5</div>
+      </div>
+
+      <div class="question-area" id="question-area"></div>
+
+      <div class="quiz-nav">
+        <button class="btn-back" id="btn-back" onclick="prevQuestion()" style="display:none;">← Back</button>
+        <button class="btn-next" id="btn-next" onclick="nextQuestion()" disabled>Continue</button>
+      </div>
+    </div>
+
+    <div class="quiz-sidebar">
+      <div class="sidebar-title">Your Night So Far</div>
+      <div id="sidebar-content">
+        <div class="sidebar-placeholder">
+          <div class="ph-icon">✦</div>
+          <div>Your itinerary will appear here as you answer questions.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-results" class="screen">
+  <nav class="nav">
+    <div class="logo">KINGS<span class="star">★</span></div>
+    <div class="nav-tag">Your Reign Is Ready</div>
+  </nav>
+
+  <div class="results-layout">
+    <div class="results-hero">
+      <div class="results-eyebrow">Your Night at Kings</div>
+      <h2 class="results-title" id="results-title">Friday at 7 PM</h2>
+      <div class="results-location" id="results-location">Kings Back Bay</div>
+    </div>
+
+    <div class="results-body">
+      <div class="results-main">
+        <div class="timeline-section">
+          <div class="section-label">Your Timeline</div>
+          <div class="timeline" id="timeline"></div>
+        </div>
+
+        <div class="share-section" id="share-section">
+          <div class="section-label">Invite Your Crew</div>
+          <div class="share-card">
+            <div class="share-header">
+              <div class="share-icon">🎁</div>
+              <div>
+                <div class="share-title" id="share-title">Invite 2 more friends to unlock your perk</div>
+                <div class="share-sub">Each person who RSVPs gets you closer to the benefit</div>
+              </div>
+            </div>
+
+            <div class="share-progress" id="share-progress">
+              <div class="progress-track">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="progress-label" id="progress-text">0 of 2 friends confirmed</div>
+            </div>
+
+            <div class="share-link-box">
+              <input type="text" class="share-link-input" id="share-link" value="https://reign.playatkings.com/join/ABC123" readonly>
+              <button class="copy-btn" onclick="copyLink()">Copy Link</button>
+            </div>
+
+            <div class="share-buttons">
+              <button class="share-btn" onclick="shareVia('sms')">📱 Text</button>
+              <button class="share-btn" onclick="shareVia('instagram')">📸 Instagram</button>
+              <button class="share-btn" onclick="shareVia('email')">✉️ Email</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-sidebar">
+        <div class="booking-card">
+          <div class="booking-header">Your Confirmation</div>
+          <div class="booking-code" id="booking-code">KNG-7741</div>
+          <div class="booking-details">
+            <div class="detail-row">
+              <span class="detail-label">Arrival Window</span>
+              <span class="detail-value" id="arrival-window">7-8 PM</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Group Size</span>
+              <span class="detail-value" id="group-size-display">4 people</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Duration</span>
+              <span class="detail-value" id="duration-display">2 hours</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="perk-status" id="perk-status" style="display:none;">
+          <div class="perk-status-header">🎁 Group Perk</div>
+          <div class="perk-status-name" id="perk-name">Free Round of Beers</div>
+          <div class="perk-status-note" id="perk-note">Unlocks when 1 more friend RSVPs</div>
+        </div>
+
+        <button class="confirm-btn" onclick="confirmBooking()">Confirm Booking</button>
+        <button class="edit-btn" onclick="editPlan()">← Edit My Night</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = {
+  answers: {},
+  currentQ: 0,
+  activeIncentive: null
+};
+
+const questions = [
+  {
+    id: 'time',
+    eyebrow: 'Arrival Time',
+    text: 'What time are you showing up?',
+    type: 'single',
+    options: [
+      { icon: '🌅', label: '6-7 PM', sub: 'Early bird. Beat the crowd.', value: '6pm' },
+      { icon: '✨', label: '7-8 PM', sub: 'Prime time. The energy is high.', value: '7pm' },
+      { icon: '🌙', label: '8-9 PM', sub: 'Late start. Night owl mode.', value: '8pm' },
+      { icon: '🦉', label: '9+ PM', sub: 'Pregame somewhere else first.', value: '9pm' }
+    ]
+  },
+  {
+    id: 'duration',
+    eyebrow: 'How Long',
+    text: 'How much time are we working with?',
+    type: 'single',
+    options: [
+      { icon: '⚡', label: '1 Hour', sub: 'Quick hit. In and out.', value: '1h' },
+      { icon: '✦', label: '2 Hours', sub: 'The sweet spot.', value: '2h' },
+      { icon: '🌙', label: '3+ Hours', sub: 'Make a night of it.', value: '3h' }
+    ]
+  },
+  {
+    id: 'vibe',
+    eyebrow: 'The Vibe',
+    text: 'What are we optimizing for tonight?',
+    type: 'single',
+    options: [
+      { icon: '🍻', label: 'Drinks and Hangout', sub: 'Low-key. Social. Easy.', value: 'drinks' },
+      { icon: '🍕', label: 'Food First', sub: 'We are hungry. Feed us.', value: 'food' },
+      { icon: '🎯', label: 'Activities', sub: 'Games, competition, energy.', value: 'games' },
+      { icon: '✨', label: 'All of It', sub: 'Drinks, food, games - the full send.', value: 'full' }
+    ]
+  },
+  {
+    id: 'group',
+    eyebrow: 'Your Crew',
+    text: 'How many people are we talking?',
+    type: 'group'
+  },
+  {
+    id: 'location',
+    eyebrow: 'Pick Your Kings',
+    text: 'Which location works?',
+    type: 'single',
+    options: [
+      { icon: '📍', label: 'Back Bay, Boston', sub: 'The original.', value: 'backbay' },
+      { icon: '📍', label: 'Seaport, Boston', sub: 'Waterfront vibes.', value: 'seaport' },
+      { icon: '📍', label: 'Rosemont, Chicago', sub: 'Biggest spot. 24 lanes.', value: 'rosemont' },
+      { icon: '📍', label: 'Lincoln Park, Chicago', sub: 'Neighborhood energy.', value: 'lincolnpark' }
+    ]
+  }
+];
+
+const incentiveTiers = [
+  { addPeople: 1, label: '+1', perk: { emoji: '🍺', text: 'Free Round of Beers', detail: 'One round on us when you arrive' } },
+  { addPeople: 2, label: '+2', perk: { emoji: '🎳', text: 'Free Round + Extra Lane Time', detail: '+30 min bowling, plus drinks on arrival' } },
+  { addPeople: 3, label: '+3', perk: { emoji: '🍕', text: 'Loaded Nachos + Drinks', detail: 'Shareables platter + round of drinks' } },
+  { addPeople: 4, label: '+4', perk: { emoji: '✨', text: 'VIP Upgrade', detail: 'Premium lane, bottle service option, priority seating' } }
+];
+
+function buildItinerary() {
+  const d = state.answers;
+  const time = d.time || '7pm';
+  const duration = d.duration || '2h';
+  const vibe = d.vibe || 'full';
+  
+  // Use the saved answer if available, otherwise use the hover preview
+  const incentive = d.incentiveTier !== null && typeof d.incentiveTier !== 'undefined' 
+    ? d.incentiveTier 
+    : state.activeIncentive;
+
+  const startHour = time === '6pm' ? 18 : time === '7pm' ? 19 : time === '8pm' ? 20 : 21;
+  const hours = duration === '1h' ? 1 : duration === '2h' ? 2 : 3;
+
+  let items = [];
+
+  items.push({
+    emoji: '🥂',
+    time: formatTime(startHour),
+    activity: 'Arrival and Check-In',
+    detail: 'Your spot is reserved. Head straight to the host.',
+    isPerk: false
+  });
+
+  if (incentive !== null && typeof incentive !== 'undefined' && incentiveTiers[incentive]) {
+    const perk = incentiveTiers[incentive].perk;
+    items.push({
+      emoji: perk.emoji,
+      time: formatTime(startHour + 0.08),
+      activity: perk.text,
+      detail: perk.detail,
+      isPerk: true
+    });
+  }
+
+  if (vibe === 'games' || vibe === 'full') {
+    items.push({
+      emoji: '🎳',
+      time: formatTime(startHour + 0.25),
+      activity: 'Bowling',
+      detail: 'Lane reserved. Shoes waiting. Lets roll.',
+      isPerk: false
+    });
+  }
+
+  if (vibe === 'food' || vibe === 'full') {
+    items.push({
+      emoji: '🍕',
+      time: formatTime(startHour + (hours > 1 ? 1 : 0.5)),
+      activity: 'Food Drop',
+      detail: 'Burgers, wings, shareables - delivered to your lane.',
+      isPerk: false
+    });
+  }
+
+  if (vibe === 'drinks' || vibe === 'full') {
+    items.push({
+      emoji: '🍻',
+      time: formatTime(startHour + (hours > 1 ? 1.5 : 0.75)),
+      activity: 'Next Round',
+      detail: 'Keep the energy up. Pitcher incoming.',
+      isPerk: false
+    });
+  }
+
+  items.push({
+    emoji: '🚀',
+    time: formatTime(startHour + hours),
+    activity: 'Done When You Are Done',
+    detail: 'No bill. No awkward goodbyes. Just leave.',
+    isPerk: false
+  });
+
+  return items;
+}
+
+function formatTime(h) {
+  const hour = Math.floor(h);
+  const min = Math.round((h - hour) * 60);
+  const ampm = hour >= 12 ? 'PM' : 'AM';
+  const h12 = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+  return h12 + ':' + (min < 10 ? '0' : '') + min + ' ' + ampm;
+}
+
+function renderQuestion(idx) {
+  const q = questions[idx];
+  const area = document.getElementById('question-area');
+
+  if (q.type === 'group') {
+    const currentSize = state.answers.groupSize || 4;
+    const selectedTier = state.answers.incentiveTier;
+    
+    area.innerHTML = '<div class="q-eyebrow">' + q.eyebrow + '</div>' +
+      '<div class="q-text">' + q.text + '</div>' +
+      '<div class="group-size-input">' +
+      '<label>Group Size</label>' +
+      '<input type="number" id="group-size" value="' + currentSize + '" min="2" max="20" onchange="updateGroupSize(this.value)">' +
+      '</div>' +
+      '<div class="invite-section">' +
+      '<div class="invite-header">' +
+      '<div class="invite-icon">🎁</div>' +
+      '<div style="flex:1;">' +
+      '<div class="invite-title">Invite More, Unlock Perks</div>' +
+      '<div class="invite-sub">Hover over each option to see what you will get</div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="incentive-options">' +
+      incentiveTiers.map(function(tier, i) {
+        const isActive = selectedTier === i ? ' active' : '';
+        return '<div class="incentive-btn' + isActive + '" onmouseenter="previewIncentive(' + i + ')" onmouseleave="clearIncentive()" onclick="selectIncentive(' + i + ')">' +
+          '<div class="incentive-btn-label">' + tier.label + '</div>' +
+          '<div class="incentive-btn-sub">Invite ' + tier.addPeople + ' more</div>' +
+          '</div>';
+      }).join('') +
+      '</div>' +
+      '</div>';
+    document.getElementById('btn-next').disabled = false;
+  } else {
+    const current = state.answers[q.id];
+    area.innerHTML = '<div class="q-eyebrow">' + q.eyebrow + '</div>' +
+      '<div class="q-text">' + q.text + '</div>' +
+      '<div class="q-options' + (q.options.length === 4 ? ' grid' : '') + '" id="q-opts">' +
+      q.options.map(function(opt) {
+        return '<div class="q-option' + (current === opt.value ? ' selected' : '') + '" data-value="' + opt.value + '" onclick="selectOption(this, \'' + q.id + '\', \'' + opt.value + '\')">' +
+          '<div class="q-option-icon">' + opt.icon + '</div>' +
+          '<div class="q-option-text">' +
+          '<div class="q-option-label">' + opt.label + '</div>' +
+          '<div class="q-option-sub">' + opt.sub + '</div>' +
+          '</div>' +
+          '</div>';
+      }).join('') +
+      '</div>';
+    document.getElementById('btn-next').disabled = !current;
+  }
+
+  const steps = document.getElementById('progress-steps');
+  steps.innerHTML = questions.map(function(_, i) {
+    return '<div class="progress-step ' + (i < idx ? 'done' : i === idx ? 'active' : '') + '"></div>';
+  }).join('');
+  document.getElementById('progress-label').textContent = 'Step ' + (idx+1) + ' of ' + questions.length;
+
+  document.getElementById('btn-back').style.display = idx === 0 ? 'none' : 'block';
+
+  updateSidebar();
+}
+
+function selectOption(el, qId, value) {
+  state.answers[qId] = value;
+  const options = el.closest('.q-options').querySelectorAll('.q-option');
+  options.forEach(function(o) { o.classList.remove('selected'); });
+  el.classList.add('selected');
+  document.getElementById('btn-next').disabled = false;
+  updateSidebar();
+}
+
+function updateGroupSize(val) {
+  state.answers.groupSize = parseInt(val);
+  updateSidebar();
+}
+
+function previewIncentive(index) {
+  state.activeIncentive = index;
+  updateSidebar();
+  const btns = document.querySelectorAll('.incentive-btn');
+  btns.forEach(function(btn, i) {
+    if (i === index) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+}
+
+function clearIncentive() {
+  // Only clear the preview if nothing is locked in
+  if (state.answers.incentiveTier === null || typeof state.answers.incentiveTier === 'undefined') {
+    state.activeIncentive = null;
+    updateSidebar();
+  }
+  
+  // Remove hover highlight but keep selection highlight
+  const btns = document.querySelectorAll('.incentive-btn');
+  btns.forEach(function(btn, i) {
+    if (i !== state.answers.incentiveTier) {
+      btn.classList.remove('active');
+    }
+  });
+}
+
+function selectIncentive(index) {
+  // Toggle off if clicking the same one
+  if (state.activeIncentive === index) {
+    state.activeIncentive = null;
+    state.answers.incentiveTier = null;
+  } else {
+    state.activeIncentive = index;
+    state.answers.incentiveTier = index;
+  }
+  
+  updateSidebar();
+  
+  // Update button active states
+  const btns = document.querySelectorAll('.incentive-btn');
+  btns.forEach(function(btn, i) {
+    if (i === index && state.activeIncentive !== null) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+}
+
+function updateSidebar() {
+  const container = document.getElementById('sidebar-content');
+  
+  if (state.currentQ < 1) {
+    container.innerHTML = '<div class="sidebar-placeholder"><div class="ph-icon">✦</div><div>Your itinerary will appear here as you answer questions.</div></div>';
+    return;
+  }
+
+  const itin = buildItinerary();
+
+  container.innerHTML = '<div class="itinerary-preview">' +
+    itin.map(function(item) {
+      return '<div class="itin-slot' + (item.isPerk ? ' perk' : '') + '">' +
+        '<div class="itin-dot">' + item.emoji + '</div>' +
+        '<div class="itin-content">' +
+        '<div class="itin-time">' + item.time + '</div>' +
+        '<div class="itin-activity">' + item.activity + '</div>' +
+        '<div class="itin-detail">' + item.detail + '</div>' +
+        (item.isPerk ? '<span class="itin-perk-badge">Group Perk</span>' : '') +
+        '</div>' +
+        '</div>';
+    }).join('') +
+    '</div>';
+}
+
+function nextQuestion() {
+  if (state.currentQ < questions.length - 1) {
+    state.currentQ++;
+    renderQuestion(state.currentQ);
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  if (state.currentQ > 0) {
+    state.currentQ--;
+    renderQuestion(state.currentQ);
+  }
+}
+
+function startQuiz() {
+  state.currentQ = 0;
+  state.answers = { groupSize: 4, incentiveTier: null };
+  state.activeIncentive = null;
+  goToScreen('screen-quiz');
+  renderQuestion(0);
+}
+
+function goToScreen(id) {
+  const screens = document.querySelectorAll('.screen');
+  screens.forEach(function(s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showResults() {
+  goToScreen('screen-results');
+  
+  const d = state.answers;
+  const time = d.time || '7pm';
+  const location = d.location || 'backbay';
+  const groupSize = d.groupSize || 4;
+  const duration = d.duration || '2h';
+  const incentiveTier = d.incentiveTier;
+  
+  // Format display values
+  const timeLabels = { '6pm': '6-7 PM', '7pm': '7-8 PM', '8pm': '8-9 PM', '9pm': '9-10 PM' };
+  const locationLabels = {
+    'backbay': 'Kings Back Bay',
+    'seaport': 'Kings Seaport',
+    'rosemont': 'Kings Rosemont',
+    'lincolnpark': 'Kings Lincoln Park'
+  };
+  const durationLabels = { '1h': '1 hour', '2h': '2 hours', '3h': '3+ hours' };
+  
+  // Update hero
+  document.getElementById('results-title').textContent = 'Friday at ' + timeLabels[time].split('-')[0];
+  document.getElementById('results-location').textContent = locationLabels[location];
+  
+  // Update booking card
+  document.getElementById('booking-code').textContent = 'KNG-' + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById('arrival-window').textContent = timeLabels[time];
+  document.getElementById('group-size-display').textContent = groupSize + ' people';
+  document.getElementById('duration-display').textContent = durationLabels[duration];
+  
+  // Build timeline
+  const itinerary = buildItinerary();
+  const timeline = document.getElementById('timeline');
+  timeline.innerHTML = itinerary.map(function(item) {
+    return '<div class="tl-item' + (item.isPerk ? ' perk' : '') + '">' +
+      '<div class="tl-icon">' + item.emoji + '</div>' +
+      '<div class="tl-content">' +
+      '<div class="tl-time">' + item.time + '</div>' +
+      '<div class="tl-activity">' + item.activity + '</div>' +
+      '<div class="tl-detail">' + item.detail + '</div>' +
+      (item.isPerk ? '<span class="tl-perk-tag">Group Perk</span>' : '') +
+      '</div>' +
+      '</div>';
+  }).join('');
+  
+  // Handle perk status
+  if (incentiveTier !== null && typeof incentiveTier !== 'undefined') {
+    const perk = incentiveTiers[incentiveTier].perk;
+    const peopleNeeded = incentiveTiers[incentiveTier].addPeople;
+    
+    document.getElementById('perk-status').style.display = 'block';
+    document.getElementById('perk-name').textContent = perk.text;
+    document.getElementById('perk-note').textContent = 'Unlocks when ' + peopleNeeded + ' more friend' + (peopleNeeded > 1 ? 's RSVP' : ' RSVPs');
+    
+    document.getElementById('share-title').textContent = 'Invite ' + peopleNeeded + ' more friend' + (peopleNeeded > 1 ? 's' : '') + ' to unlock your perk';
+    document.getElementById('progress-text').textContent = '0 of ' + peopleNeeded + ' friends confirmed';
+  } else {
+    document.getElementById('share-section').style.display = 'none';
+  }
+  
+  // Generate shareable link
+  const shareCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+  document.getElementById('share-link').value = 'https://reign.playatkings.com/join/' + shareCode;
+}
+
+function copyLink() {
+  const input = document.getElementById('share-link');
+  input.select();
+  document.execCommand('copy');
+  
+  const btn = document.querySelector('.copy-btn');
+  btn.textContent = '✓ Copied!';
+  btn.classList.add('copied');
+  
+  setTimeout(function() {
+    btn.textContent = 'Copy Link';
+    btn.classList.remove('copied');
+  }, 2000);
+}
+
+function shareVia(method) {
+  const link = document.getElementById('share-link').value;
+  const message = 'Join me at Kings! ' + link;
+  
+  if (method === 'sms') {
+    window.location.href = 'sms:?&body=' + encodeURIComponent(message);
+  } else if (method === 'instagram') {
+    alert('Copy the link and share it in your Instagram story or DM!');
+  } else if (method === 'email') {
+    window.location.href = 'mailto:?subject=Join me at Kings&body=' + encodeURIComponent(message);
+  }
+}
+
+function confirmBooking() {
+  alert('Booking confirmed! In the real app, this would process payment and send confirmation.');
+}
+
+function editPlan() {
+  goToScreen('screen-quiz');
+  renderQuestion(state.currentQ);
+}
+</script>
+</body>
+</html>
